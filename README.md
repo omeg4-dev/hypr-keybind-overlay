@@ -2,6 +2,8 @@
 
 Your actual keyboard, floating in glass, with every bound key lit up.
 
+![the overlay](demo.gif)
+
 Press `Super+K` and a full German ISO keyboard fades in over the desktop. Every
 key that has a binding is coloured; every key that does not is dark. Hold
 `Super` and the board re-filters live to just the Super bindings — add `Shift`
