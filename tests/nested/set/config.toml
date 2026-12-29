@@ -1,0 +1,3 @@
+# The test rig uses these unless run/set/ exists
+layout = "us"
+media = ["XF86AudioMute", "XF86AudioLowerVolume", "XF86AudioRaiseVolume"]

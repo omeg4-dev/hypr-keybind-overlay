@@ -1,0 +1,14 @@
+[Unit]
+Description=Every keyboard shortcut on a picture of the keyboard
+PartOf=graphical-session.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/env quickshell --no-color -p @DIR@/shell
+# systemd starts it again, so Quickshell's own crash window is not needed; and a `git pull` must not reload it half way
+Environment=QS_DISABLE_CRASH_HANDLER=1 QS_DISABLE_FILE_WATCHER=1
+# it only draws, there is nothing to save
+KillSignal=SIGKILL
+SuccessExitStatus=SIGKILL
+Restart=always
+RestartSec=1

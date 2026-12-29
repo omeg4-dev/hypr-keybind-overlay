@@ -2,83 +2,103 @@
 
 # ⌨️ keybind-overlay
 
-**Your actual keyboard, floating in glass, with every bound key lit up.**
+**Your actual keyboard, floating in frosted glass, with every Hyprland shortcut on its key.**
 
-<img src="demo.gif" width="720" alt="The board filtering live as modifiers are held">
+<img src="docs/demo.webp" width="900" alt="Opening the overlay, holding Super and Shift, pressing a shortcut and searching">
 
 </div>
 
----
-
 ### ✨ Why
 
-Everyone with a tiling window manager has the same problem: forty keybindings and a memory for
-about twelve. The usual answer is a printed list — a document you have to *read*.
+Everyone with a tiling window manager has the same problem: a hundred shortcuts and a memory for about twelve.
+The usual answer is a list you have to *read*. This is a picture of the keyboard in front of you, and the answer to
+"what was that shortcut" is a **place**.
 
-This isn't a document. It's a picture of the keyboard in front of you, and the answer to
-"what was that shortcut" is a **shape**.
+### 🎛️ What it does
 
-### 🎛️ How it feels
+- **Hold** `Super`, `Ctrl`, `Alt` or `Shift` and only those shortcuts stay lit.
+- **Press any shortcut** and it tells you what it does. Nothing runs while the overlay is open, so `Super+Q` is safe to try.
+- **Type** to search: `clip`, `workspace`, `screenshot`. Arrow keys walk through the hits.
+- **Point at a key** for the command behind it, the line in your config, and what else is on that key.
+- **Submaps** get their own page. Mouse, wheel and media shortcuts are listed below the keys.
+- `Super+K` or `Esc` closes it.
 
-Press `Super+K` and a full ISO keyboard fades in over the desktop. Bound keys are coloured,
-unbound keys are dark.
+It shows what Hyprland really has bound (`hyprctl binds`), not what a config file might mean. The layout comes from your own
+keymap, so QWERTZ, AZERTY and friends are printed correctly, with a tall Enter where there should be one.
 
-Then **hold a modifier** and the board re-filters live to just that combination — add `Shift`
-and it narrows again, as you hold. Let go and it opens back up.
+<div align="center">
+<img src="docs/search.webp" width="440" alt="Searching for window"> <img src="docs/light.webp" width="440" alt="The light theme with Super held">
+</div>
 
-It reads your live Hyprland config, so it can never drift out of date the way a hand-written
-cheat sheet always does.
+### 🚀 Install
 
-### 🪟 The glass is real
-
-The surface asks Hyprland to blur what's behind it, so the desktop genuinely shows through:
-
-```conf
-layerrule = blur, keybind-glass
-layerrule = ignorezero, keybind-glass
-```
-
-### 📦 Install
+You need Hyprland with the **Lua config**, [Quickshell](https://quickshell.org), Python 3.11 or newer, `lua` and `libxkbcommon`.
+Tested with Hyprland 0.56 and Quickshell 0.3.2.
 
 ```sh
-paru -S python-gobject gtk4 gtk4-layer-shell
-install -Dm755 keybind-overlay.py ~/.local/bin/keybind-overlay
+git clone https://github.com/omeg4-dev/hypr-keybind-overlay ~/.local/share/keybind-overlay
+~/.local/share/keybind-overlay/install.sh
 ```
 
-```conf
-bind = SUPER, K, exec, ~/.local/bin/keybind-overlay
+It starts a small user service and prints the three lines for your Hyprland config; it never edits that itself:
+
+```lua
+hl.bind("SUPER + K", require("keybind-overlay"), { dont_inhibit = true, description = "Keyboard shortcuts" })
+hl.layer_rule({ no_anim = true, match = { namespace = "^(keybind-overlay)$" } })
+hl.exec_cmd("systemctl --user restart keybind-overlay.service")   -- inside hl.on("hyprland.start", …)
 ```
 
-Running it again closes it, so one key toggles.
+Update with `git pull` and `install.sh`, remove with `uninstall.sh`.
 
-### 🔧 Options
+### 🏷️ Better names
 
-| flag | |
+Common commands are recognised, apps get the name and icon from their desktop entry. For everything else, add a description:
+
+```lua
+hl.bind("SUPER + G", hl.dsp.exec_cmd("~/bin/water.sh"), { description = "Water the plants" })
+```
+
+### 🎨 Make it yours
+
+Everything is optional and lives in `~/.config/keybind-overlay/config.toml`, see [`config.example.toml`](config.example.toml):
+fonts, solid instead of glass, ISO or ANSI, without number pad, extra media keys, custom keycaps, names for submaps.
+
+<div align="center"><img src="docs/panel.webp" width="640" alt="The solid look"></div>
+
+Colours come from `~/.config/keybind-overlay/palette.json` and change live. With [Noctalia](https://noctalia.dev), copy
+[`noctalia/keybind-overlay.json`](noctalia/keybind-overlay.json) to `~/.config/noctalia/templates/` and add:
+
+```toml
+[theme.templates.user.keybind_overlay]
+input_path  = "templates/keybind-overlay.json"
+output_path = "~/.config/keybind-overlay/palette.json"
+```
+
+Any other tool that can write eight hex colours into a file works too.
+
+### 🔍 How it works
+
+| Part | Job |
 |---|---|
-| `--layout full\|tkl` | with or without the number pad |
-| `--unit N` | key size in pixels *(62)* |
-| `--filter "SUPER SHIFT"` | open pre-filtered |
-| `--bindings PATH` | which config to read |
-| `--legend` | show the modifier legend |
+| [`reader/`](reader) | Asks Hyprland for its shortcuts, then runs your Lua config against a stand-in that only takes notes, to learn commands, sections and line numbers. If that fails you lose detail, never a key. |
+| [`shell/`](shell) | The Quickshell window. It waits in the background, uses no CPU while closed and is on screen about 40 ms after the key press. |
+| [`hypr/keybind-overlay.lua`](hypr/keybind-overlay.lua) | The shortcut. If the window ever hangs, pressing it again restarts it. |
 
-Bindings come from `~/.config/hypr/keybindings.lua` — the **Lua** format, not
-`keybindings.conf`. See [`keybindings.example.lua`](keybindings.example.lua) for the shape it
-parses; box-drawing comment rules become the section each binding is filed under.
+Shortcuts are paused with Wayland's shortcut inhibitor. It belongs to the window, so they come back by themselves even if the program dies.
 
-Commands get readable names where it can (`dolphin` → *Files*, `playerctl next` → *Next
-track*). The name table is a dict at the top of the file — add your own.
+> [!NOTE]
+> Shortcuts of your own with `dont_inhibit` still run while the overlay is open. Let them ask first:
+> ```lua
+> if #hl.get_layers({ namespace = "keybind-overlay" }) > 0 then
+>     return hl.dispatch(hl.dsp.event("keybind-overlay:pressed,ALT + Tab"))   -- show it instead
+> end
+> ```
 
-Colours come from Noctalia's wallpaper-derived palette if it's there, and a built-in fallback
-if not.
+### 🧪 Tests
 
-### ✅ Tests
+`pytest` checks the reader. `make test-tools && tests/nested/all.sh` presses every shortcut with a virtual keyboard inside a hidden,
+nested Hyprland, and then does the unfriendly things: kills it, freezes it, unplugs a screen, hammers the key.
 
-```sh
-python -m pytest
-```
+### 📜 Licence
 
-GTK is stubbed out, so the parser is checked without starting a display.
-
----
-
-<div align="center"><sub>MIT</sub></div>
+MIT. Icons from [Tabler Icons](https://tabler.io/icons) (MIT). The first version, a single GTK script, is still there as [`v1-gtk`](../../tree/v1-gtk).

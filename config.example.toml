@@ -1,0 +1,24 @@
+# ~/.config/keybind-overlay/config.toml: everything is optional, changes show at once
+
+# look = "glass"            # "glass" (frosted, the desktop shines through) or "panel" (solid)
+# font = "Inter"            # labels
+# heading = "Inter"         # title and workspace numbers
+
+# form = "iso"              # "iso" (tall Enter) or "ansi"; guessed from your layout
+# size = "full"             # "tkl" leaves the number pad out
+# media = ["XF86AudioMute", "XF86AudioLowerVolume", "XF86AudioRaiseVolume", "XF86Calculator"]   # up to four extra keys above the number pad
+
+# config = "~/.config/hypr/hyprland.lua"
+# layout = "de"             # what is printed on the keys, if it is not the layout you type with (also: variant, options, model)
+
+# [names]                   # part of the command = "What the shortcut is called". A `description` in the bind itself is better.
+# "my-script.sh" = "Water the plants"
+
+# [icons]                   # part of the name or command = icon, see shell/icons.json for the names
+# "plants" = "leaf"
+
+# [modes]                   # submap = "What it is called"
+# resize = "Resize windows"
+
+# [legends]                 # your own keycaps: X11 key name or position (AC01 = A) = what is printed on it, "" for nothing
+# XF86AudioMute = ""
